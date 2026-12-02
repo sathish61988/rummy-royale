@@ -79,33 +79,51 @@
     },
     startBgm() {
       if (!this.musicOn || this.bgmTimer) return;
-      const chords = [
-        [261.63, 329.63, 392.0, 493.88],
-        [220.0, 261.63, 329.63, 392.0],
-        [174.61, 220.0, 261.63, 349.23],
-        [196.0, 246.94, 293.66, 392.0],
+      // Royal Jazz/Lounge Piano Voicings (Dm9 -> G13 -> Cmaj9 -> A7) + Warm Bass
+      const progression = [
+        { bass: 146.83, chord: [261.63, 329.63, 349.23, 440.0] },
+        { bass: 98.0, chord: [246.94, 329.63, 349.23, 440.0] },
+        { bass: 130.81, chord: [246.94, 293.66, 329.63, 392.0] },
+        { bass: 110.0, chord: [220.0, 277.18, 329.63, 392.0] },
       ];
       this.bgmTimer = setInterval(() => {
         if (!this.musicOn) return;
         const ctx = this.ensureCtx();
         if (!ctx || ctx.state !== "running") return;
         const now = ctx.currentTime;
-        const chord = chords[this.step % chords.length];
+        const bar = progression[this.step % progression.length];
         this.step += 1;
-        chord.forEach((freq, idx) => {
+
+        // Warm Walking Bass
+        [0, 0.95].forEach((offset, bIdx) => {
+          const bassOsc = ctx.createOscillator();
+          const bassGain = ctx.createGain();
+          bassOsc.type = "sine";
+          bassOsc.frequency.setValueAtTime(bIdx === 0 ? bar.bass : bar.bass * 1.498, now + offset);
+          bassGain.gain.setValueAtTime(0.0001, now + offset);
+          bassGain.gain.exponentialRampToValueAtTime(0.04, now + offset + 0.08);
+          bassGain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.85);
+          bassOsc.connect(bassGain);
+          bassGain.connect(ctx.destination);
+          bassOsc.start(now + offset);
+          bassOsc.stop(now + offset + 0.9);
+        });
+
+        // Soft Lounge Piano Chords
+        bar.chord.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = idx === 0 ? "triangle" : "sine";
-          osc.frequency.setValueAtTime(freq * 0.5, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.exponentialRampToValueAtTime(0.018, now + 0.18);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+          osc.type = idx % 2 === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.03);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.015, now + 0.14 + idx * 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 1.95);
+          osc.start(now + idx * 0.03);
+          osc.stop(now + 1.9);
         });
-      }, 2000);
+      }, 1900);
     },
     stopBgm() {
       if (this.bgmTimer) {
@@ -207,6 +225,7 @@
     btnSound: document.getElementById("btn-sound"),
     btnRules: document.getElementById("btn-rules"),
     btnHome: document.getElementById("btn-home"),
+    clubEqualizer: document.getElementById("club-equalizer"),
     lobbyScreen: document.getElementById("lobby-screen"),
     waitingScreen: document.getElementById("waiting-screen"),
     gameScreen: document.getElementById("game-screen"),
@@ -227,6 +246,7 @@
     btnStartOnline: document.getElementById("btn-start-online"),
     btnLeaveRoom: document.getElementById("btn-leave-room"),
     opponentsHud: document.getElementById("opponents-hud"),
+    playerSeatBadge: document.getElementById("player-seat-badge"),
     turnText: document.getElementById("turn-text"),
     turnDot: document.getElementById("turn-dot"),
     btnSmartHint: document.getElementById("btn-smart-hint"),
@@ -1025,31 +1045,97 @@
     return div;
   }
 
+  // ==================== ILLUSTRATED SVG CHARACTER HEADS ====================
+  function getCharacterAvatarSvg(seatIndex) {
+    const idx = ((seatIndex % 4) + 4) % 4;
+    if (idx === 0) {
+      // Golden Crown Prince (User)
+      return `<svg class="char-avatar-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="36" r="18" fill="#f7c99b" stroke="#5b2b0c" stroke-width="2"/>
+        <path d="M16 26 L20 12 L28 20 L32 10 L36 20 L44 12 L48 26 Z" fill="#ffd24d" stroke="#8a5200" stroke-width="2"/>
+        <circle cx="26" cy="35" r="2.3" fill="#2b1408"/><circle cx="38" cy="35" r="2.3" fill="#2b1408"/>
+        <path d="M26 43 Q32 48 38 43" fill="none" stroke="#8a3c1b" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M18 54 Q32 48 46 54 L46 62 L18 62 Z" fill="#1e293b" stroke="#ffd24d" stroke-width="1.5"/>
+      </svg>`;
+    }
+    if (idx === 1) {
+      // Velvet Queen
+      return `<svg class="char-avatar-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M12 36 Q12 14 32 14 Q52 14 52 36 L52 52 L12 52 Z" fill="#3a1220"/>
+        <circle cx="32" cy="36" r="17" fill="#fbd7b8" stroke="#5b2b0c" stroke-width="2"/>
+        <path d="M20 22 L26 14 L32 20 L38 14 L44 22 Z" fill="#2ee59d" stroke="#ffd24d" stroke-width="1.8"/>
+        <circle cx="26" cy="35" r="2.2" fill="#2b1408"/><circle cx="38" cy="35" r="2.2" fill="#2b1408"/>
+        <path d="M27 43 Q32 47 37 43" fill="none" stroke="#c81e4a" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="15" cy="40" r="2.5" fill="#fff3c4"/><circle cx="49" cy="40" r="2.5" fill="#fff3c4"/>
+      </svg>`;
+    }
+    if (idx === 2) {
+      // Ace Maharaja
+      return `<svg class="char-avatar-svg" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="38" r="17" fill="#e5a976" stroke="#4a2107" stroke-width="2"/>
+        <path d="M14 28 Q32 8 50 28 Q48 16 32 14 Q16 16 14 28 Z" fill="#be123c" stroke="#ffd24d" stroke-width="2"/>
+        <circle cx="32" cy="18" r="3.5" fill="#ffe27a" stroke="#991b1b" stroke-width="1.5"/>
+        <circle cx="26" cy="36" r="2.2" fill="#1c0d04"/><circle cx="38" cy="36" r="2.2" fill="#1c0d04"/>
+        <path d="M22 43 Q27 40 32 43 Q37 40 42 43" fill="none" stroke="#291206" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>`;
+    }
+    // Club VIP
+    return `<svg class="char-avatar-svg" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="38" r="17" fill="#f5c69a" stroke="#3d1d06" stroke-width="2"/>
+      <ellipse cx="32" cy="23" rx="22" ry="5" fill="#1e293b" stroke="#ffd24d" stroke-width="1.5"/>
+      <path d="M20 22 L23 11 L41 11 L44 22 Z" fill="#1e293b" stroke="#ffd24d" stroke-width="1.5"/>
+      <rect x="20" y="32" width="10" height="6" rx="2" fill="#0f172a" stroke="#ffd24d" stroke-width="1.2"/>
+      <rect x="34" y="32" width="10" height="6" rx="2" fill="#0f172a" stroke="#ffd24d" stroke-width="1.2"/>
+      <line x1="30" y1="35" x2="34" y2="35" stroke="#ffd24d" stroke-width="1.5"/>
+      <path d="M27 45 Q32 48 37 45" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+
   function renderGame() {
     const m = state.match;
     if (!m) return;
 
-    // Opponents HUD
+    // Opponents Seated in VIP Leather Club Chairs Around Oval Table
     const viewerSeat = activeSeatForRender();
+    const opponents = m.players.filter((pl) => pl.seat !== viewerSeat);
+    const seatClasses = opponents.length === 1 ? ["seat-top"] : ["seat-left", "seat-top", "seat-right"];
+
     el.opponentsHud.innerHTML = "";
-    m.players.forEach((pl) => {
-      if (pl.seat === viewerSeat) return;
+    opponents.forEach((pl, idx) => {
       const cardCount = flattenGroups(pl.groups).length;
-      const box = document.createElement("div");
-      box.className = `opp-card${m.currentSeat === pl.seat && m.phase !== "ended" ? " active-turn" : ""}${pl.dropped ? " dropped" : ""}`;
-      box.innerHTML = `
-        <div class="opp-left">
-          <span class="opp-name">${pl.isBot ? "🤖 " : "👤 "}${pl.name}</span>
-          <span class="opp-sub">${pl.dropped ? `Dropped (${pl.dropPoints} pts)` : m.currentSeat === pl.seat ? "Thinking..." : "Waiting"}</span>
+      const isTurn = m.currentSeat === pl.seat && m.phase !== "ended";
+      const posClass = seatClasses[idx % seatClasses.length];
+      const chair = document.createElement("div");
+      chair.className = `vip-chair ${posClass}${isTurn ? " active-turn" : ""}${pl.dropped ? " dropped" : ""}`;
+      chair.innerHTML = `
+        <div class="chair-backrest">
+          ${getCharacterAvatarSvg(pl.seat)}
+          <span class="chair-cards-pill">${cardCount} 🃏</span>
         </div>
-        <span class="opp-cards-badge">${cardCount} 🃏</span>
+        <div class="chair-nameplate">
+          <span class="chair-name">${pl.name}</span>
+          <span class="chair-status">${pl.dropped ? `Drop (${pl.dropPoints})` : isTurn ? "Playing..." : "Seated"}</span>
+        </div>
       `;
-      el.opponentsHud.appendChild(box);
+      el.opponentsHud.appendChild(chair);
     });
+
+    // User's Seated VIP Badge at Front Bottom Rim
+    const viewerPlayer = m.players[viewerSeat];
+    const isMyTurn = m.currentSeat === viewerSeat && m.phase !== "ended";
+    if (el.playerSeatBadge && viewerPlayer) {
+      el.playerSeatBadge.className = `player-seat-badge${isMyTurn ? " active-turn" : ""}`;
+      el.playerSeatBadge.innerHTML = `
+        ${getCharacterAvatarSvg(viewerSeat)}
+        <div class="psb-info">
+          <span class="psb-name">${viewerPlayer.name}</span>
+          <span class="psb-role">${isMyTurn ? "⭐ YOUR TURN" : "VIP SEAT"}</span>
+        </div>
+      `;
+    }
 
     // Turn Pill
     const cur = currentPlayer();
-    const isMyTurn = m.currentSeat === viewerSeat && m.phase !== "ended";
     if (m.phase === "ended") {
       el.turnText.textContent = "Match Complete!";
     } else if (isMyTurn) {
@@ -1369,6 +1455,7 @@
   el.btnMusic.addEventListener("click", () => {
     audio.musicOn = !audio.musicOn;
     el.btnMusic.classList.toggle("muted", !audio.musicOn);
+    if (el.clubEqualizer) el.clubEqualizer.classList.toggle("paused", !audio.musicOn);
     if (audio.musicOn) {
       audio.ensureCtx();
       audio.startBgm();

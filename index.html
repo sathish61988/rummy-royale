@@ -11,10 +11,14 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Golden Lounge Sparkles -->
+  <!-- Royal Music Club Floating Notes & Golden Dust -->
   <div class="table-sparkles" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
     <span></span><span></span><span></span><span></span>
+    <span class="music-note">♪</span>
+    <span class="music-note">♫</span>
+    <span class="music-note">♪</span>
+    <span class="music-note">♬</span>
   </div>
 
   <div class="app-shell">
@@ -55,7 +59,16 @@
           </div>
           <div class="ribbon-wing right" aria-hidden="true"></div>
         </div>
-        <div class="crest-plaque">👑 13-CARD ROYAL MULTIPLAYER 👑</div>
+        <div class="crest-plaque-row">
+          <div class="crest-plaque">👑 VIP ROYAL MUSIC CLUB 👑</div>
+          <div id="club-equalizer" class="club-equalizer" aria-label="Club Lounge Audio Visualizer" title="Royal Lounge Music">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+        </div>
 
         <!-- 3D Showcase Fan -->
         <div class="showcase-stage">
@@ -187,67 +200,76 @@
 
     <!-- GAMEPLAY SCREEN -->
     <main id="game-screen" class="screen game-screen hidden">
-      <!-- Opponents HUD -->
-      <section id="opponents-hud" class="opponents-hud" aria-label="Opponents"></section>
+      <!-- Turn & Quick Actions Strip -->
+      <div class="table-top-strip">
+        <div class="turn-pill" id="turn-banner">
+          <span class="turn-dot" id="turn-dot"></span>
+          <span id="turn-text">Your Turn — Draw a Card</span>
+        </div>
+        <div class="table-mini-actions">
+          <button id="btn-smart-hint" class="mini-pill-btn hint-btn" type="button" title="Highlight best discard once per match">
+            🃏 SMART HINT (AD)
+          </button>
+          <button id="btn-drop" class="mini-pill-btn drop-btn" type="button" title="Drop round">
+            🏳️ DROP
+          </button>
+        </div>
+      </div>
 
-      <!-- 3D Royal Wooden & Emerald Felt Table -->
-      <section class="rummy-table-stage" aria-label="Rummy Table">
-        <div class="table-wood-rim">
-          <div class="table-felt">
-            <div class="felt-spotlight" aria-hidden="true"></div>
+      <!-- RummyCircle-Style 3D Oval Table, Leather Chairs & Character Heads -->
+      <section class="oval-arena" aria-label="Rummy Table">
+        <!-- Seated Opponents (Top / Left / Right Leather Chairs) -->
+        <div id="opponents-hud" class="opponents-hud" aria-label="Opponents"></div>
 
-            <!-- Turn & Phase Status -->
-            <div class="table-top-strip">
-              <div class="turn-pill" id="turn-banner">
-                <span class="turn-dot" id="turn-dot"></span>
-                <span id="turn-text">Your Turn — Draw a Card</span>
-              </div>
-              <div class="table-mini-actions">
-                <button id="btn-smart-hint" class="mini-pill-btn hint-btn" type="button" title="Highlight best discard once per match">
-                  🃏 SMART HINT (AD)
-                </button>
-                <button id="btn-drop" class="mini-pill-btn drop-btn" type="button" title="Drop round">
-                  🏳️ DROP
-                </button>
-              </div>
-            </div>
+        <!-- 3D Perspective Oval Rummy Table -->
+        <div class="oval-table-perspective">
+          <div class="oval-leather-bolster">
+            <div class="oval-gold-trim">
+              <div class="oval-emerald-felt table-felt">
+                <div class="felt-spotlight" aria-hidden="true"></div>
+                <div class="felt-crest-watermark" aria-hidden="true">👑 RUMMY ROYALE</div>
 
-            <!-- Center Deck Shoe, Wild Joker, & Open Discard Pile -->
-            <div class="table-piles-row">
-              <!-- Wild Joker Indicator -->
-              <div class="pile-slot">
-                <span class="pile-label">WILD JOKER</span>
-                <div id="wild-joker-slot" class="wild-joker-holder"></div>
-              </div>
-
-              <!-- Closed Deck Shoe -->
-              <div class="pile-slot">
-                <span class="pile-label">CLOSED DECK</span>
-                <button id="closed-deck-btn" class="deck-shoe-btn" type="button" aria-label="Draw from Closed Deck">
-                  <div class="deck-stack-3d">
-                    <div class="card-back-royal">
-                      <span class="cb-crest">👑</span>
-                      <span class="cb-count" id="deck-count-badge">78</span>
-                    </div>
+                <!-- Center Deck Shoe, Wild Joker, & Open Discard Pile -->
+                <div class="table-piles-row">
+                  <!-- Wild Joker Indicator -->
+                  <div class="pile-slot">
+                    <span class="pile-label">WILD JOKER</span>
+                    <div id="wild-joker-slot" class="wild-joker-holder"></div>
                   </div>
-                </button>
-              </div>
 
-              <!-- Open Discard Pile -->
-              <div class="pile-slot">
-                <span class="pile-label">OPEN PILE</span>
-                <button id="open-pile-btn" class="open-pile-btn" type="button" aria-label="Draw from Open Discard Pile">
-                  <div id="open-pile-card" class="open-pile-slot"></div>
-                </button>
-              </div>
-            </div>
+                  <!-- Closed Deck Shoe -->
+                  <div class="pile-slot">
+                    <span class="pile-label">CLOSED DECK</span>
+                    <button id="closed-deck-btn" class="deck-shoe-btn" type="button" aria-label="Draw from Closed Deck">
+                      <div class="deck-stack-3d">
+                        <div class="card-back-royal">
+                          <span class="cb-crest">👑</span>
+                          <span class="cb-count" id="deck-count-badge">78</span>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
 
-            <div class="table-pot-strip">
-              <span>🏆 Table Pot: <strong id="table-pot-label">400</strong> Chips</span>
-              <span id="discard-count-label">Discard: 1</span>
+                  <!-- Open Discard Pile -->
+                  <div class="pile-slot">
+                    <span class="pile-label">OPEN PILE</span>
+                    <button id="open-pile-btn" class="open-pile-btn" type="button" aria-label="Draw from Open Discard Pile">
+                      <div id="open-pile-card" class="open-pile-slot"></div>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-pot-strip">
+                  <span>🏆 Pot: <strong id="table-pot-label">400</strong></span>
+                  <span id="discard-count-label">Discard: 1</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
+
+        <!-- User's Seated VIP Avatar Badge at Front Bottom Rim -->
+        <div id="player-seat-badge" class="player-seat-badge"></div>
       </section>
 
       <!-- Player Hand & Melds Tray -->
