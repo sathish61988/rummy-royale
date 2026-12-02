@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <meta name="theme-color" content="#0a3b28" />
+  <title>Rummy Royale — 13-Card Multiplayer</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src='//libtl.com/sdk.js' data-zone='12401858' data-sdk='show_12401858'></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Golden Lounge Sparkles -->
+  <div class="table-sparkles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Royal HUD Bar -->
+    <header class="top-bar">
+      <div class="player-hud-badge">
+        <div class="avatar-crown-ring" aria-hidden="true">
+          <span class="avatar-crown-top">👑</span>
+          <span class="avatar-face">🃏</span>
+        </div>
+        <div class="player-hud-info">
+          <span id="player-profile-name" class="player-hud-name">Royal Player</span>
+          <div class="player-status-row">
+            <span class="chip-pill" title="Free-to-Play Arcade Chips">
+              <span aria-hidden="true">🪙</span>
+              <span id="chip-balance">5,000</span>
+            </span>
+            <span id="mode-pill" class="mode-pill">FREE ARCADE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-music" class="jewel-btn jewel-emerald" type="button" aria-label="Toggle music" title="Music">🎵</button>
+        <button id="btn-sound" class="jewel-btn jewel-sapphire" type="button" aria-label="Toggle sound effects" title="SFX">🔊</button>
+        <button id="btn-rules" class="jewel-btn jewel-ruby" type="button" aria-label="Rummy rules" title="Rules">?</button>
+        <button id="btn-home" class="jewel-btn jewel-gold hidden" type="button" aria-label="Back to lobby" title="Lobby">🏠</button>
+      </div>
+    </header>
+
+    <!-- AAA ROYAL LOBBY -->
+    <main id="lobby-screen" class="screen lobby-screen">
+      <section class="royal-hero">
+        <div class="ribbon-crest">
+          <div class="ribbon-wing left" aria-hidden="true"></div>
+          <div class="ribbon-body">
+            <h1 class="crest-title">RUMMY ROYALE</h1>
+          </div>
+          <div class="ribbon-wing right" aria-hidden="true"></div>
+        </div>
+        <div class="crest-plaque">👑 13-CARD ROYAL MULTIPLAYER 👑</div>
+
+        <!-- 3D Showcase Fan -->
+        <div class="showcase-stage">
+          <div class="sunbeams" aria-hidden="true"></div>
+          <div class="showcase-felt" aria-hidden="true">
+            <div class="hero-card hc-left">
+              <span class="hc-rank red">A</span>
+              <span class="hc-suit red">♥</span>
+            </div>
+            <div class="hero-card hc-center joker-glow">
+              <span class="hc-joker-badge">★ WILD</span>
+              <span class="hc-rank gold">🃏</span>
+              <span class="hc-suit gold">JOKER</span>
+            </div>
+            <div class="hero-card hc-right">
+              <span class="hc-rank black">K</span>
+              <span class="hc-suit black">♠</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Free Arcade Chips Strip -->
+        <div class="arcade-chips-bar">
+          <div class="chips-note">
+            <span class="chips-tag">100% FREE-TO-PLAY</span>
+            <span class="chips-sub">Arcade Chips Only • Zero Real Money</span>
+          </div>
+          <button id="btn-free-chips" class="arcade-btn btn-gold btn-sheen btn-chips" type="button">
+            🪙 +1,000 FREE CHIPS (AD)
+          </button>
+        </div>
+      </section>
+
+      <!-- 3 Game Modes -->
+      <section class="mode-cards" aria-label="Game Modes">
+        <!-- 1. Online Live Room (PeerJS) -->
+        <div class="arcade-tile tile-emerald mode-card">
+          <span class="corner-ribbon ribbon-gold">LIVE P2P</span>
+          <div class="mode-card-head">
+            <div class="badge-3d badge-emerald" aria-hidden="true">
+              <span class="b3d-main">🌐</span>
+              <span class="b3d-sub">👑</span>
+            </div>
+            <div>
+              <h3 class="mode-title">Online Live Room</h3>
+              <p class="mode-desc">Host a table or join via 5-letter room code</p>
+            </div>
+          </div>
+          <div class="online-controls">
+            <div class="player-count-row">
+              <span class="field-label">Table Size:</span>
+              <div class="seg-group" id="online-seats-group">
+                <button type="button" class="seg-btn active" data-seats="2">2P</button>
+                <button type="button" class="seg-btn" data-seats="4">4P</button>
+              </div>
+            </div>
+            <div class="online-btn-row">
+              <button id="btn-create-room" class="arcade-btn btn-gold btn-sheen" type="button">✨ CREATE ROOM</button>
+            </div>
+            <div class="join-row">
+              <input id="input-room-code" class="room-input" type="text" maxlength="5" placeholder="5-LETTER CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button id="btn-join-room" class="arcade-btn btn-emerald" type="button">JOIN</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Compact Mode Row -->
+        <div class="mode-grid-2col">
+          <!-- vs Smart Bot -->
+          <div class="arcade-tile tile-ruby mode-card compact-tile">
+            <span class="corner-ribbon ribbon-pink">VS AI</span>
+            <div class="compact-head">
+              <div class="badge-3d badge-ruby" aria-hidden="true">
+                <span class="b3d-main">🤖</span>
+                <span class="b3d-sub">♠</span>
+              </div>
+              <h3 class="mode-title">VS SMART BOT</h3>
+              <p class="mode-desc">Tactical AI opponents</p>
+            </div>
+            <div class="compact-btn-row">
+              <button class="arcade-btn btn-crimson btn-compact" type="button" data-bot="2">1v1 DUEL</button>
+              <button class="arcade-btn btn-crimson btn-compact" type="button" data-bot="4">4P TABLE</button>
+            </div>
+          </div>
+
+          <!-- Pass & Play -->
+          <div class="arcade-tile tile-sapphire mode-card compact-tile">
+            <span class="corner-ribbon ribbon-cyan">LOCAL</span>
+            <div class="compact-head">
+              <div class="badge-3d badge-sapphire" aria-hidden="true">
+                <span class="b3d-main">👥</span>
+                <span class="b3d-sub">♥</span>
+              </div>
+              <h3 class="mode-title">PASS &amp; PLAY</h3>
+              <p class="mode-desc">2P privacy screen</p>
+            </div>
+            <div class="compact-btn-row">
+              <button id="btn-pass-play" class="arcade-btn btn-blue btn-compact" type="button">2P LOCAL</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Social Dock -->
+      <section class="social-bar">
+        <button id="btn-challenge-lobby" class="arcade-btn btn-telegram dock-btn" type="button">⚔️ CHALLENGE FRIEND</button>
+        <button id="btn-more-games-lobby" class="arcade-btn btn-purple dock-btn" type="button">🎮 MORE GAMES</button>
+      </section>
+    </main>
+
+    <!-- ONLINE WAITING ROOM -->
+    <section id="waiting-screen" class="screen waiting-screen hidden">
+      <div class="wood-card waiting-card">
+        <span class="waiting-badge" id="waiting-role-badge">HOSTING ROOM</span>
+        <h2 class="waiting-title">Room Code</h2>
+        <div class="room-code-display" id="waiting-room-code">-----</div>
+        <p id="waiting-status" class="waiting-status">Waiting for players to join...</p>
+
+        <div id="waiting-players" class="waiting-players"></div>
+
+        <div class="waiting-actions">
+          <button id="btn-copy-link" class="arcade-btn btn-gold" type="button">📋 COPY INVITE LINK</button>
+          <button id="btn-share-room" class="arcade-btn btn-telegram" type="button">⚔️ CHALLENGE FRIEND</button>
+          <button id="btn-start-online" class="arcade-btn btn-emerald hidden" type="button">▶ DEAL CARDS</button>
+          <button id="btn-leave-room" class="arcade-btn btn-slate" type="button">LEAVE ROOM</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <main id="game-screen" class="screen game-screen hidden">
+      <!-- Opponents HUD -->
+      <section id="opponents-hud" class="opponents-hud" aria-label="Opponents"></section>
+
+      <!-- 3D Royal Wooden & Emerald Felt Table -->
+      <section class="rummy-table-stage" aria-label="Rummy Table">
+        <div class="table-wood-rim">
+          <div class="table-felt">
+            <div class="felt-spotlight" aria-hidden="true"></div>
+
+            <!-- Turn & Phase Status -->
+            <div class="table-top-strip">
+              <div class="turn-pill" id="turn-banner">
+                <span class="turn-dot" id="turn-dot"></span>
+                <span id="turn-text">Your Turn — Draw a Card</span>
+              </div>
+              <div class="table-mini-actions">
+                <button id="btn-smart-hint" class="mini-pill-btn hint-btn" type="button" title="Highlight best discard once per match">
+                  🃏 SMART HINT (AD)
+                </button>
+                <button id="btn-drop" class="mini-pill-btn drop-btn" type="button" title="Drop round">
+                  🏳️ DROP
+                </button>
+              </div>
+            </div>
+
+            <!-- Center Deck Shoe, Wild Joker, & Open Discard Pile -->
+            <div class="table-piles-row">
+              <!-- Wild Joker Indicator -->
+              <div class="pile-slot">
+                <span class="pile-label">WILD JOKER</span>
+                <div id="wild-joker-slot" class="wild-joker-holder"></div>
+              </div>
+
+              <!-- Closed Deck Shoe -->
+              <div class="pile-slot">
+                <span class="pile-label">CLOSED DECK</span>
+                <button id="closed-deck-btn" class="deck-shoe-btn" type="button" aria-label="Draw from Closed Deck">
+                  <div class="deck-stack-3d">
+                    <div class="card-back-royal">
+                      <span class="cb-crest">👑</span>
+                      <span class="cb-count" id="deck-count-badge">78</span>
+                    </div>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Open Discard Pile -->
+              <div class="pile-slot">
+                <span class="pile-label">OPEN PILE</span>
+                <button id="open-pile-btn" class="open-pile-btn" type="button" aria-label="Draw from Open Discard Pile">
+                  <div id="open-pile-card" class="open-pile-slot"></div>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-pot-strip">
+              <span>🏆 Table Pot: <strong id="table-pot-label">400</strong> Chips</span>
+              <span id="discard-count-label">Discard: 1</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Player Hand & Melds Tray -->
+      <section class="hand-dock" aria-label="Your Hand">
+        <div class="hand-status-bar">
+          <div class="hand-metrics" id="hand-metrics">
+            <span class="metric-pill bad" id="metric-pure">Pure Seq: 0/1</span>
+            <span class="metric-pill bad" id="metric-seq">Seqs: 0/2</span>
+            <span class="metric-pill info" id="metric-pts">Pts: 0</span>
+          </div>
+          <button id="btn-swap" class="mini-pill-btn swap-btn" type="button" disabled>⇄ SWAP</button>
+        </div>
+
+        <div id="hand-groups" class="hand-groups"></div>
+
+        <!-- Helper & Action Controls -->
+        <div class="hand-actions-bar">
+          <button id="btn-auto-sort" class="arcade-btn btn-emerald action-sm" type="button">✨ AUTO SORT</button>
+          <button id="btn-group" class="arcade-btn btn-blue action-sm" type="button" disabled>📂 GROUP</button>
+          <button id="btn-discard" class="arcade-btn btn-crimson action-sm" type="button" disabled>📤 DISCARD</button>
+          <button id="btn-declare" class="arcade-btn btn-gold btn-sheen action-sm" type="button" disabled>🏆 DECLARE</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- DECLARE CONFIRMATION MODAL -->
+  <div id="declare-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="declare-modal-title">
+    <div class="wood-card modal-card">
+      <h2 id="declare-modal-title" class="modal-title">🏆 Confirm Declaration</h2>
+      <p id="declare-summary-text" class="modal-sub">Verify your 13-card melds before declaring.</p>
+      <div id="declare-groups-preview" class="declare-preview"></div>
+      <div class="modal-actions">
+        <button id="btn-confirm-declare" class="arcade-btn btn-gold btn-sheen" type="button">✅ DECLARE RUMMY</button>
+        <button id="btn-cancel-declare" class="arcade-btn btn-slate" type="button">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASS & PLAY PRIVACY COVER -->
+  <div id="privacy-overlay" class="modal-backdrop privacy-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="wood-card modal-card privacy-card">
+      <div class="privacy-icon" aria-hidden="true">🙈</div>
+      <h2 id="privacy-title" class="modal-title">Pass Device</h2>
+      <p id="privacy-desc" class="modal-sub">Hand the device to Player 2. Keep cards hidden!</p>
+      <button id="btn-privacy-ready" class="arcade-btn btn-emerald btn-sheen" type="button">👁️ I'M READY — REVEAL HAND</button>
+    </div>
+  </div>
+
+  <!-- ROUND RESULT MODAL -->
+  <div id="result-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="wood-card modal-card result-card">
+      <div class="result-crown" id="result-crown" aria-hidden="true">🏆</div>
+      <h2 id="result-title" class="modal-title">Rummy Declared!</h2>
+      <p id="result-subtitle" class="modal-sub">Royal Victory</p>
+      <div id="result-scoreboard" class="result-scoreboard"></div>
+      <div class="modal-actions">
+        <button id="btn-play-again" class="arcade-btn btn-gold btn-sheen" type="button">🔄 PLAY AGAIN</button>
+        <button id="btn-result-lobby" class="arcade-btn btn-slate" type="button">🏠 LOBBY</button>
+        <div class="result-social-row">
+          <button id="btn-challenge-result" class="arcade-btn btn-telegram action-sm" type="button">⚔️ CHALLENGE</button>
+          <button id="btn-more-games-result" class="arcade-btn btn-purple action-sm" type="button">🎮 MORE GAMES</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="wood-card modal-card rules-card">
+      <h2 id="rules-title" class="modal-title">📖 Indian 13-Card Rummy</h2>
+      <div class="rules-body">
+        <p><strong>Goal:</strong> Arrange all <strong>13 cards</strong> into valid sequences &amp; sets.</p>
+        <ul>
+          <li><strong>Minimum 2 Sequences:</strong> At least <strong>1 Pure Sequence</strong> (3+ consecutive cards of the same suit, <em>no Jokers</em>).</li>
+          <li><strong>Impure Sequence:</strong> 3+ consecutive same-suit cards using Printed or Wild Jokers.</li>
+          <li><strong>Set:</strong> 3 or 4 cards of the same rank in different suits (Jokers allowed).</li>
+          <li><strong>Turn Flow:</strong> Draw 1 card (Closed Deck or Open Pile), then Discard 1 card.</li>
+          <li><strong>Declare:</strong> With 14 cards, select 1 card to discard &amp; tap <strong>DECLARE</strong>.</li>
+          <li><strong>Drop:</strong> First Drop = 20 pts, Middle Drop = 40 pts (before drawing).</li>
+        </ul>
+        <p class="rules-free-note">🪙 100% Free-to-Play Arcade Chips. Zero real-money gambling.</p>
+      </div>
+      <button id="btn-close-rules" class="arcade-btn btn-gold" type="button">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+  <script src="game.js"></script>
+</body>
+</html>
