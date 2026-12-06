@@ -19,45 +19,15 @@
     tg?.setBackgroundColor?.("#0a3b28");
   } catch (_) {}
 
-  try {
-    if (typeof window.show_12401858 === "function") {
-      window.show_12401858({
-        type: "inApp",
-        inAppSettings: {
-          frequency: 2,
-          capping: 0.1,
-          interval: 30,
-          timeout: 5,
-          everyPage: false,
-        },
-      });
-    }
-  } catch (_) {}
-
   function showRewardedAd(onSuccess) {
-    if (typeof window.show_12401858 === "function") {
-      try {
-        const res = window.show_12401858();
-        if (res && typeof res.then === "function") {
-          res
-            .then(() => onSuccess())
-            .catch(() => {
-              try {
-                const popRes = window.show_12401858("pop");
-                if (popRes && typeof popRes.then === "function") {
-                  popRes.then(() => onSuccess()).catch(() => onSuccess());
-                } else {
-                  onSuccess();
-                }
-              } catch (_) {
-                onSuccess();
-              }
-            });
-          return;
-        }
-      } catch (_) {}
+    const adController = window.Adsgram ? window.Adsgram.init({ blockId: "63871" }) : null;
+    if (adController) {
+      adController.show()
+        .then(() => onSuccess())
+        .catch(() => onSuccess());
+    } else {
+      onSuccess();
     }
-    onSuccess();
   }
 
   // Audio Engine (Web Audio API Lounge BGM + Card SFX)
