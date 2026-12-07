@@ -20,7 +20,7 @@
   } catch (_) {}
 
   function showRewardedAd(onSuccess) {
-    const adController = window.Adsgram ? window.Adsgram.init({ blockId: "63871" }) : null;
+    const adController = window.Adsgram ? window.Adsgram.init({ blockId: "64076" }) : null;
     if (adController) {
       adController.show()
         .then(() => onSuccess())
